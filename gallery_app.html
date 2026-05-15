@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shoaib's Gallery (SG)</title>
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #121212;
+            --accent: #d4a373; /* Beige accent */
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --accent: #d4a373;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --glass: rgba(0, 0, 0, 0.05);
+            --glass-border: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="amoled"] {
+            --bg-primary: #000000;
+            --bg-secondary: #000000;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--accent), #b08968);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 40px rgba(212, 163, 115, 0.3);
+            animation: logo-entrance 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .logo-text {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -2px;
+        }
+
+        .app-name {
+            margin-top: 24px;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            opacity: 0;
+            animation: fade-in 0.8s ease forwards 0.5s;
+        }
+
+        @keyframes logo-entrance {
+            0% { transform: scale(0.5) rotate(-20deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main Layout */
+        #app-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 16px 100px 16px;
+            scrollbar-width: none;
+        }
+
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 500px;
+            height: 70px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 500;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            transition: var(--transition);
+        }
+
+        .nav-item.active svg {
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 8px;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 110px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: var(--accent);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(212, 163, 115, 0.4);
+            z-index: 900;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .fab:active {
+            transform: scale(0.9);
+        }
+
+        .fab svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: section-fade 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes section-fade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Layout */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .media-item {
+            aspect-ratio: 1;
+            background: var(--bg-secondary);
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .media-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .video-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Viewer */
+        #media-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            animation: viewer-in 0.3s ease;
+        }
+
+        @keyframes viewer-in {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .viewer-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            position: absolute;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .viewer-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .viewer-content img, .viewer-content video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .viewer-footer {
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .viewer-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 10px;
+            gap: 5px;
+        }
+
+        /* Search Bar */
+        .search-container {
+            padding: 10px 16px;
+            display: none;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        /* Settings */
+        .settings-item {
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="logo-container">
+            <span class="logo-text">SG</span>
+        </div>
+        <h1 class="app-name">Shoaib's Gallery</h1>
+    </div>
+
+    <div id="app-container">
+        <header>
+            <div class="header-title" id="page-title">Photos</div>
+            <div class="header-actions">
+                <button id="search-toggle" style="background:none; border:none; color:var(--text-primary);">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="search-container" id="search-container">
+            <input type="text" class="search-bar" id="search-input" placeholder="Search photos, videos, albums...">
+        </div>
+
+        <main>
+            <section id="photos" class="section active">
+                <div class="media-grid" id="photos-grid">
+                    <!-- Photos will be loaded here -->
+                </div>
+            </section>
+
+            <section id="albums" class="section">
+                <div id="albums-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <!-- Albums will be loaded here -->
+                </div>
+            </section>
+
+            <section id="videos" class="section">
+                <div class="media-grid" id="videos-grid">
+                    <!-- Videos will be loaded here -->
+                </div>
+            </section>
+
+            <section id="favorites" class="section">
+                <div class="media-grid" id="favorites-grid">
+                    <!-- Favorites will be loaded here -->
+                </div>
+            </section>
+
+            <section id="recycle" class="section">
+                <div class="media-grid" id="recycle-grid"></div>
+                <button id="empty-recycle" style="width: 100%; margin-top: 20px; padding: 12px; background: #ff4d4d; color: white; border: none; border-radius: 12px;">Empty Recycle Bin</button>
+            </section>
+
+            <section id="settings" class="section">
+                <div class="settings-list">
+                    <div class="settings-item" onclick="UI.switchSection('recycle')">
+                        <span>Recycle Bin</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </div>
+                    <div class="settings-item">
+                        <span>Theme</span>
+                        <select id="theme-select" style="background:none; color:var(--accent); border:none; font-weight:600;">
+                            <option value="dark">Dark</option>
+                            <option value="light">Light</option>
+                            <option value="amoled">AMOLED</option>
+                        </select>
+                    </div>
+                    <div class="settings-item" id="clear-data">
+                        <span style="color: #ff4d4d;">Clear All Data</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="fab" id="upload-fab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <input type="file" id="file-input" multiple accept="image/*,video/*" style="display:none;">
+        </div>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" data-section="photos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>Photos</span>
+            </a>
+            <a href="#" class="nav-item" data-section="albums">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>Albums</span>
+            </a>
+            <a href="#" class="nav-item" data-section="videos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                <span>Videos</span>
+            </a>
+            <a href="#" class="nav-item" data-section="favorites">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span>Favorites</span>
+            </a>
+            <a href="#" class="nav-item" data-section="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Media Viewer Overlay -->
+    <div id="media-viewer">
+        <div class="viewer-header">
+            <button class="viewer-btn" id="close-viewer">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div id="viewer-info"></div>
+            <button class="viewer-btn" id="share-media">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+            </button>
+        </div>
+        <div class="viewer-content" id="viewer-content"></div>
+        <div class="viewer-footer">
+            <button class="viewer-btn" id="viewer-fav">
+                <svg id="fav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span>Favorite</span>
+            </button>
+            <button class="viewer-btn" id="viewer-download">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download</span>
+            </button>
+            <button class="viewer-btn" id="viewer-delete" style="color: #ff4d4d;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                <span>Delete</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Database Logic (IndexedDB) ---
+        class GalleryDB {
+            constructor() {
+                this.dbName = 'SG_GalleryDB';
+                this.dbVersion = 1;
+                this.db = null;
+            }
+
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.dbVersion);
+                    request.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('media')) {
+                            const store = db.createObjectStore('media', { keyPath: 'id', autoIncrement: true });
+                            store.createIndex('type', 'type', { unique: false });
+                            store.createIndex('favorite', 'favorite', { unique: false });
+                            store.createIndex('album', 'album', { unique: false });
+                            store.createIndex('deleted', 'deleted', { unique: false });
+                        }
+                        if (!db.objectStoreNames.contains('albums')) {
+                            db.createObjectStore('albums', { keyPath: 'name' });
+                        }
+                    };
+                    request.onsuccess = (e) => {
+                        this.db = e.target.result;
+                        resolve();
+                    };
+                    request.onerror = (e) => reject(e.target.error);
+                });
+            }
+
+            async addMedia(file, type) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const transaction = this.db.transaction(['media'], 'readwrite');
+                        const store = transaction.objectStore('media');
+                        const media = {
+                            name: file.name,
+                            type: type,
+                            data: e.target.result,
+                            date: new Date().getTime(),
+                            favorite: false,
+                            album: 'All',
+                            deleted: false,
+                            size: file.size
+                        };
+                        const request = store.add(media);
+                        request.onsuccess = () => resolve();
+                        request.onerror = () => reject(request.error);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async getAllMedia() {
+                return new Promise((resolve) => {
+                    const transaction = this.db.transaction(['media'], 'readonly');
+                    const store = transaction.objectStore('media');
+                    const request = store.getAll();
+                    request.onsuccess = () => resolve(request.result);
+                });
+            }
+
+            async toggleFavorite(id) {
+                const media = await this.getMedia(id);
+                media.favorite = !media.favorite;
+                return this.updateMedia(media);
+            }
+
+            async deleteMedia(id, permanent = false) {
+                if (permanent) {
+                    return new Promise((resolve) => {
+                        const transaction = this.db.transaction(['media'], 'readwrite');
+                        const store = transaction.objectStore('media');
+                        const request = store.delete(id);
+                        request.onsuccess = () => resolve();
+                    });
+                } else {
+                    const media = await this.getMedia(id);
+                    media.deleted = true;
+                    return this.updateMedia(media);
+                }
+            }
+
+            async getMedia(id) {
+                return new Promise((resolve) => {
+                    const transaction = this.db.transaction(['media'], 'readonly');
+                    const store = transaction.objectStore('media');
+                    const request = store.get(id);
+                    request.onsuccess = () => resolve(request.result);
+                });
+            }
+
+            async updateMedia(media) {
+                return new Promise((resolve) => {
+                    const transaction = this.db.transaction(['media'], 'readwrite');
+                    const store = transaction.objectStore('media');
+                    const request = store.put(media);
+                    request.onsuccess = () => resolve();
+                });
+            }
+        }
+
+        // --- UI Controller ---
+        const DB = new GalleryDB();
+        
+        const UI = {
+            init: async function() {
+                await DB.init();
+                this.bindEvents();
+                this.renderAll();
+                this.handleSplash();
+            },
+
+            handleSplash: function() {
+                const splash = document.getElementById('splash-screen');
+                const app = document.getElementById('app-container');
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                        app.style.opacity = '1';
+                    }, 800);
+                }, 2500);
+            },
+
+            bindEvents: function() {
+                // Nav
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchSection(item.getAttribute('data-section'));
+                    });
+                });
+
+                // Upload
+                const fileInput = document.getElementById('file-input');
+                document.getElementById('upload-fab').addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', async (e) => {
+                    const files = Array.from(e.target.files);
+                    for (const file of files) {
+                        const type = file.type.startsWith('video/') ? 'video' : 'image';
+                        await DB.addMedia(file, type);
+                    }
+                    this.renderAll();
+                });
+            },
+
+            switchSection: function(sectionId) {
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.toggle('active', nav.getAttribute('data-section') === sectionId);
+                });
+                document.querySelectorAll('.section').forEach(sec => {
+                    sec.classList.toggle('active', sec.id === sectionId);
+                });
+                document.getElementById('page-title').textContent = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+                this.renderAll();
+            },
+
+            renderAll: async function() {
+                const allMedia = await DB.getAllMedia();
+                const activeMedia = allMedia.filter(m => !m.deleted);
+                const deletedMedia = allMedia.filter(m => m.deleted);
+                
+                this.renderGrid('photos-grid', activeMedia.filter(m => m.type === 'image'));
+                this.renderGrid('videos-grid', activeMedia.filter(m => m.type === 'video'));
+                this.renderGrid('favorites-grid', activeMedia.filter(m => m.favorite));
+                this.renderGrid('recycle-grid', deletedMedia);
+                this.renderAlbums(activeMedia);
+            },
+
+            renderAlbums: function(media) {
+                const container = document.getElementById('albums-grid');
+                container.innerHTML = '';
+                const albums = ['All', ...new Set(media.map(m => m.album))];
+                
+                albums.forEach(album => {
+                    const albumMedia = media.filter(m => m.album === album);
+                    const cover = albumMedia.length ? albumMedia[0].data : '';
+                    const div = document.createElement('div');
+                    div.className = 'settings-item';
+                    div.style.flexDirection = 'column';
+                    div.style.height = '180px';
+                    div.innerHTML = `
+                        <div style="width:100%; height:120px; border-radius:12px; background:var(--bg-primary); overflow:hidden;">
+                            ${cover ? `<img src="${cover}" style="width:100%; height:100%; object-fit:cover;">` : '<div style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-secondary);">Empty</div>'}
+                        </div>
+                        <div style="margin-top:10px; font-weight:600;">${album}</div>
+                        <div style="font-size:12px; color:var(--text-secondary);">${albumMedia.length} items</div>
+                    `;
+                    container.appendChild(div);
+                });
+            },
+
+            renderGrid: function(containerId, mediaList) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                const filtered = mediaList.filter(m => m.name.toLowerCase().includes(searchTerm));
+
+                container.innerHTML = filtered.length ? '' : '<div style="grid-column: 1/-1; text-align: center; padding: 50px; color: var(--text-secondary);">No media found</div>';
+                
+                filtered.sort((a, b) => b.date - a.date).forEach(media => {
+                    const div = document.createElement('div');
+                    div.className = 'media-item';
+                    div.innerHTML = media.type === 'image' 
+                        ? `<img src="${media.data}" loading="lazy">` 
+                        : `<video src="${media.data}"></video><div class="video-badge">▶</div>`;
+                    
+                    div.onclick = () => this.openViewer(media);
+                    container.appendChild(div);
+                });
+            },
+
+            openViewer: function(media) {
+                const viewer = document.getElementById('media-viewer');
+                const content = document.getElementById('viewer-content');
+                const favIcon = document.getElementById('fav-icon');
+                
+                content.innerHTML = media.type === 'image' 
+                    ? `<img src="${media.data}">` 
+                    : `<video src="${media.data}" controls autoplay></video>`;
+                
+                favIcon.setAttribute('fill', media.favorite ? 'var(--accent)' : 'none');
+                favIcon.setAttribute('stroke', media.favorite ? 'var(--accent)' : 'currentColor');
+
+                viewer.style.display = 'flex';
+                
+                document.getElementById('close-viewer').onclick = () => {
+                    viewer.style.display = 'none';
+                    content.innerHTML = '';
+                };
+
+                document.getElementById('viewer-fav').onclick = async () => {
+                    await DB.toggleFavorite(media.id);
+                    media.favorite = !media.favorite;
+                    favIcon.setAttribute('fill', media.favorite ? 'var(--accent)' : 'none');
+                    favIcon.setAttribute('stroke', media.favorite ? 'var(--accent)' : 'currentColor');
+                    this.renderAll();
+                };
+
+                document.getElementById('viewer-delete').onclick = async () => {
+                    if (confirm('Move to recycle bin?')) {
+                        await DB.deleteMedia(media.id);
+                        viewer.style.display = 'none';
+                        this.renderAll();
+                    }
+                };
+
+                document.getElementById('viewer-download').onclick = () => {
+                    const a = document.createElement('a');
+                    a.href = media.data;
+                    a.download = media.name;
+                    a.click();
+                };
+            }
+        };
+
+        // Extra Global Listeners
+        document.getElementById('search-toggle').onclick = () => {
+            const container = document.getElementById('search-container');
+            container.style.display = container.style.display === 'block' ? 'none' : 'block';
+        };
+
+        document.getElementById('search-input').oninput = () => UI.renderAll();
+
+        document.getElementById('theme-select').onchange = (e) => {
+            document.documentElement.setAttribute('data-theme', e.target.value);
+        };
+
+        document.getElementById('clear-data').onclick = () => {
+            if (confirm('Are you sure? This will delete all your photos!')) {
+                indexedDB.deleteDatabase('SG_GalleryDB');
+                location.reload();
+            }
+        };
+
+        document.getElementById('empty-recycle').onclick = async () => {
+            if (confirm('Permanently delete all items in recycle bin?')) {
+                const all = await DB.getAllMedia();
+                for (const m of all) {
+                    if (m.deleted) await DB.deleteMedia(m.id, true);
+                }
+                UI.renderAll();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => UI.init());
+    </script>
+</body>
+</html>
